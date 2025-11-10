@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Key Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Global Reset & Font */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Montserrat', sans-serif; /* Font lebih modern dan berani */
+      background: linear-gradient(135deg, #1f2937, #111827); /* Darker, maskulin gradient */
+      color: #e2e8f0; /* Teks terang di background gelap */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      transition: background 0.5s ease;
+      overflow: hidden; /* Hindari scroll jika ada elemen di luar viewport */
+    }
+
+    /* Container Utama */
+    .container {
+      background: #2d3748; /* Background gelap solid */
+      border-radius: 12px; /* Sedikit lebih tajam dari sebelumnya */
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); /* Shadow lebih kuat */
+      padding: 3rem; /* Padding lebih besar */
+      text-align: center;
+      width: 90%;
+      max-width: 450px; /* Lebar sedikit lebih besar */
+      animation: fadeIn 0.8s ease forwards; /* 'forwards' agar tetap di akhir animasi */
+      position: relative;
+      overflow: hidden; /* Untuk efek backdrop */
+    }
+    
+    /* Efek backdrop geometris */
+    .container::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      width: 200px;
+      height: 200px;
+      background: rgba(64, 154, 247, 0.1); /* Biru muda transparan */
+      transform: rotate(45deg);
+      z-index: 0;
+      filter: blur(50px);
+    }
+    .container::after {
+      content: '';
+      position: absolute;
+      bottom: -50px;
+      right: -50px;
+      width: 150px;
+      height: 150px;
+      background: rgba(64, 154, 247, 0.1);
+      transform: rotate(-30deg);
+      z-index: 0;
+      filter: blur(40px);
+    }
+
+    /* Animasi Fade In */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Judul */
+    h1 {
+      color: #38b2ac; /* Warna aksen Teal/Cyan */
+      font-size: 2.2rem; /* Ukuran lebih besar */
+      margin-bottom: 2rem;
+      letter-spacing: 1px; /* Spasi antar huruf */
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Tombol Utama */
+    button {
+      background: #3b82f6; /* Biru yang kuat */
+      color: #fff;
+      border: none;
+      padding: 1rem 2rem; /* Padding lebih besar */
+      border-radius: 8px; /* Sudut sedikit lebih tajam */
+      font-size: 1.1rem; /* Ukuran font lebih besar */
+      font-weight: 700; /* Lebih tebal */
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); /* Shadow tombol */
+      position: relative;
+      z-index: 1;
+    }
+    button:hover:not(:disabled) {
+      background: #2563eb; /* Biru lebih gelap saat hover */
+      transform: translateY(-3px) scale(1.02); /* Sedikit naik dan membesar */
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Area Hasil (Output API Key) */
+    #result {
+      margin-top: 2rem;
+      display: none;
+      background: #1f2937; /* Background hasil lebih gelap */
+      border: 1px solid #4a5568; /* Border abu-abu gelap */
+      border-radius: 10px;
+      padding: 1.5rem; /* Padding lebih besar */
+      word-break: break-all;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+      position: relative;
+      z-index: 1;
+    }
+    #result.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Label API Key & Created At */
+    .api-label {
+      color: #94a3b8; /* Teks abu-abu terang */
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase; /* Huruf kapital */
+      font-weight: 600;
+      letter-spacing: 0.8px;
+    }
+
+    /* Teks API Key */
+    .api-key {
+      margin-bottom: 1.25rem; /* Spasi lebih besar */
+      font-size: 1rem; /* Ukuran lebih besar */
+      color: #d1d5db; /* Teks key lebih terang */
+      font-family: 'Roboto Mono', monospace; /* Font monospace untuk kode */
+      font-weight: 400;
+    }
+
+    /* Tombol Salin */
+    .copy-btn {
+      background: #10b981; /* Hijau cerah */
+      padding: 0.7rem 1.2rem; /* Padding lebih kecil dari tombol utama */
+      font-size: 0.95rem;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+    .copy-btn:hover {
+      background: #059669; /* Hijau lebih gelap saat hover */
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 2rem; /* Spasi lebih besar */
+      font-size: 0.75rem;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Spinner Loading */
+    .spinner {
+      width: 20px; /* Lebih besar */
+      height: 20px;
+      border: 3px solid #60a5fa; /* Warna border spinner */
+      border-top-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      animation: spin 0.8s linear infinite; /* Animasi lebih cepat */
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Generate API Key</h1>
+    <button id="generateBtn">Buat API Key</button>
+
+    <div id="result">
+      <div class="api-label">API Key:</div>
+      <div class="api-key" id="apiKeyText"></div>
+      <div class="api-label">Dibuat Pada:</div>
+      <div class="api-key" id="createdAtText"></div>
+      <button class="copy-btn" id="copyBtn">Salin</button>
+    </div>
+
+    <footer>© 2025 API Key Generator — Aman & Responsif</footer>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById("generateBtn");
+    const resultDiv = document.getElementById("result");
+    const apiKeyText = document.getElementById("apiKeyText");
+    const createdAtText = document.getElementById("createdAtText");
+    const copyBtn = document.getElementById("copyBtn");
+
+    generateBtn.addEventListener("click", async () => {
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '<span class="spinner"></span> Membuat...';
+      resultDiv.classList.remove("show");
+
+      try {
+        const response = await fetch("/api/create-key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ /* Jika ada data yang perlu dikirim ke backend */ })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.status === "success") { // ⭐ Cek response.ok juga
+          apiKeyText.textContent = data.apiKey;
+          // ⭐ Pastikan backend mengirim 'createdAt' dengan format yang bisa diparse
+          createdAtText.textContent = new Date(data.createdAt).toLocaleString("id-ID");
+        } else {
+          // ⭐ Tampilkan pesan error dari backend jika ada
+          apiKeyText.textContent = data.message || "Gagal membuat API key.";
+          createdAtText.textContent = "";
+        }
+        resultDiv.classList.add("show");
+      } catch (error) {
+        console.error("Terjadi kesalahan:", error);
+        apiKeyText.textContent = "Terjadi kesalahan koneksi ke server.";
+        createdAtText.textContent = "";
+        resultDiv.classList.add("show");
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Buat API Key";
+      }
+    });
+
+    copyBtn.addEventListener("click", () => {
+      const key = apiKeyText.textContent;
+      if (!key || key.includes("Gagal") || key.includes("kesalahan")) return;
+      navigator.clipboard.writeText(key);
+      copyBtn.textContent = "Tersalin!";
+      setTimeout(() => copyBtn.textContent = "Salin", 1500);
+    });
+  </script>
+</body>
+</html>
